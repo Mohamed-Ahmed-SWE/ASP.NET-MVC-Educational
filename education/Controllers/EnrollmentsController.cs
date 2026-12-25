@@ -66,19 +66,16 @@ namespace Education.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("EnrollmentId,StudentId,CourseId,EnrollmentDate")] Enrollment enrollment)
         {
+            await CheckEnrollment(enrollment);
 
-                try
-                {
-                    _context.Add(enrollment);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Enrollment created successfully!";
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("", $"Error creating enrollment: {ex.Message}");
-                }
-            
+            if (ModelState.IsValid)
+            {
+                _context.Add(enrollment);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Enrollment created successfully!";
+                return RedirectToAction(nameof(Index));
+            }
+
             ViewData["CourseId"] = new SelectList(_context.Courses, "CourseId", "Name", enrollment.CourseId);
             ViewData["StudentId"] = new SelectList(_context.Students, "Id", "Email", enrollment.StudentId);
             return View(enrollment);
@@ -112,7 +109,10 @@ namespace Education.Controllers
                 return NotFound();
             }
 
+            await CheckEnrollment(enrollment);
 
+            if (ModelState.IsValid)
+            {
                 try
                 {
                     _context.Update(enrollment);
@@ -131,7 +131,8 @@ namespace Education.Controllers
                         throw;
                     }
                 }
-            
+            }
+
             ViewData["CourseId"] = new SelectList(_context.Courses, "CourseId", "Name", enrollment.CourseId);
             ViewData["StudentId"] = new SelectList(_context.Students, "Id", "Email", enrollment.StudentId);
             return View(enrollment);
@@ -160,6 +161,7 @@ namespace Education.Controllers
 
         // POST: Enrollments/Delete
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var enrollment = await _context.Enrollments.FindAsync(id);
@@ -168,16 +170,27 @@ namespace Education.Controllers
                 return Json(new { success = false, message = "Enrollment not found." });
             }
 
-            try
+            _context.Enrollments.Remove(enrollment);
+            await _context.SaveChangesAsync();
+            return Json(new { success = true });
+        }
+
+        private async Task CheckEnrollment(Enrollment enrollment)
+        {
+            if (!await _context.Students.AnyAsync(s => s.Id == enrollment.StudentId))
             {
-                _context.Enrollments.Remove(enrollment);
-                await _context.SaveChangesAsync();
-                return Json(new { success = true });
+                ModelState.AddModelError(nameof(Enrollment.StudentId), "Choose a student from the list.");
             }
-            catch (Exception ex)
+
+            if (!await _context.Courses.AnyAsync(c => c.CourseId == enrollment.CourseId))
             {
-               
-                return Json(new { success = false, message = ex.Message });
+                ModelState.AddModelError(nameof(Enrollment.CourseId), "Choose a course from the list.");
+            }
+
+            if (await _context.Enrollments.AnyAsync(e => e.StudentId == enrollment.StudentId
+                && e.CourseId == enrollment.CourseId && e.EnrollmentId != enrollment.EnrollmentId))
+            {
+                ModelState.AddModelError("", "This student is already enrolled in this course.");
             }
         }
 

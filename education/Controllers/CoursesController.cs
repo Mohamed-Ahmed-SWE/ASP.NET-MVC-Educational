@@ -61,13 +61,15 @@ namespace Education.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("CourseId,Name,Description,Credits,DepartmentId")] Course course)
         {
-            course.Department = _context.Departments.FirstOrDefault(a => a.DepartmentId == course.DepartmentId);
+            await CheckDepartment(course);
 
+            if (ModelState.IsValid)
+            {
                 _context.Add(course);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Course created successfully!";
                 return RedirectToAction(nameof(Index));
-            
+            }
 
             ViewData["DepartmentId"] = new SelectList(await _context.Departments.ToListAsync(), "DepartmentId", "Name", course.DepartmentId);
             return View(course);
@@ -101,7 +103,10 @@ namespace Education.Controllers
                 return NotFound();
             }
 
+            await CheckDepartment(course);
 
+            if (ModelState.IsValid)
+            {
                 try
                 {
                     _context.Update(course);
@@ -120,7 +125,7 @@ namespace Education.Controllers
                     }
                 }
                 return RedirectToAction(nameof(Index));
-            
+            }
 
             ViewData["DepartmentId"] = new SelectList(await _context.Departments.ToListAsync(), "DepartmentId", "Name", course.DepartmentId);
             return View(course);
@@ -159,6 +164,14 @@ namespace Education.Controllers
                 TempData["SuccessMessage"] = "Course deleted successfully!";
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task CheckDepartment(Course course)
+        {
+            if (!await _context.Departments.AnyAsync(d => d.DepartmentId == course.DepartmentId))
+            {
+                ModelState.AddModelError(nameof(Course.DepartmentId), "Choose a department from the list.");
+            }
         }
 
         private bool CourseExists(int id)

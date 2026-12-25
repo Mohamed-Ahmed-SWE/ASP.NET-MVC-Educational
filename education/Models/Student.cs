@@ -34,7 +34,7 @@ namespace Education.Models
         [StringLength(200)]
         public string Address { get; set; }
 
-        public virtual ICollection<Enrollment> Enrollments { get; set; }
+        public virtual ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
 
     }
 }

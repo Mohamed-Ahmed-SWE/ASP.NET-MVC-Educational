@@ -16,6 +16,17 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (app.Environment.IsDevelopment())
+    {
+        await context.Database.MigrateAsync();
+        await SeedData.AddSampleData(context);
+    }
+
+    await SeedData.CreateFirstAdmin(scope.ServiceProvider, app.Configuration);
+}
 
 if (!app.Environment.IsDevelopment())
 {

@@ -55,22 +55,18 @@ namespace Education.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,FirstName,LastName,Email,DateOfBirth,PhoneNumber,Address")] Student student)
         {
+            await CheckEmail(student);
 
-                try
-                {
-                    _context.Add(student);
-                    await _context.SaveChangesAsync();
+            if (ModelState.IsValid)
+            {
+                _context.Add(student);
+                await _context.SaveChangesAsync();
 
-                  
-                    TempData["SuccessMessage"] = "Student created successfully!";
+                TempData["SuccessMessage"] = "Student created successfully!";
 
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("", $"Error creating student: {ex.Message}");
-                }
-            
+                return RedirectToAction(nameof(Index));
+            }
+
             return View(student);
         }
 
@@ -100,7 +96,10 @@ namespace Education.Controllers
                 return NotFound();
             }
 
+            await CheckEmail(student);
 
+            if (ModelState.IsValid)
+            {
                 try
                 {
                     _context.Update(student);
@@ -120,7 +119,8 @@ namespace Education.Controllers
                     }
                 }
                 return RedirectToAction(nameof(Index));
-            
+            }
+
             return View(student);
         }
 
@@ -139,12 +139,7 @@ namespace Education.Controllers
                 return NotFound();
             }
 
-            _context.Students.Remove(student);
-            await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] = "Student deleted successfully!";
-
-            return RedirectToAction(nameof(Index));
+            return View(student);
         }
 
         // POST: Students/Delete/5
@@ -167,6 +162,14 @@ namespace Education.Controllers
                 TempData["ErrorMessage"] = "Error: Student not found, deletion failed!";
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task CheckEmail(Student student)
+        {
+            if (await _context.Students.AnyAsync(s => s.Email == student.Email && s.Id != student.Id))
+            {
+                ModelState.AddModelError(nameof(Student.Email), "Another student already uses this email.");
+            }
         }
 
         private bool StudentExists(int id)

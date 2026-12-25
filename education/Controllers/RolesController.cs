@@ -30,7 +30,12 @@ namespace TestCoreApp.Controllers
 
         public async Task<IActionResult> addRoles(string userId)
         {
-            var user = await _user.FindByIdAsync(userId);
+            var user = userId == null ? null : await _user.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
             var userRoles = await _user.GetRolesAsync(user);
 
             var allRoles = await _roles.Roles.ToListAsync();

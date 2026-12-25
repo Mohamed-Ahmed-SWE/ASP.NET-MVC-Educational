@@ -44,22 +44,23 @@ namespace Education.Data
             SeedRoles(modelBuilder);
         }
 
+        // Fixed ids that match the last migration. New ids on every run would look like a model change.
         private void SeedRoles(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<IdentityRole>().HasData(
                 new IdentityRole
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = "533e94b2-e36b-4fb3-af2f-ad341427ca24",
                     Name = "Admin",
                     NormalizedName = "ADMIN",
-                    ConcurrencyStamp = Guid.NewGuid().ToString(),
+                    ConcurrencyStamp = "c2246370-5d36-4471-b481-bc210d1bf0af",
                 },
                 new IdentityRole
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = "a8ff8de9-7954-4dde-85b1-70ea5cfbf73b",
                     Name = "User",
                     NormalizedName = "USER",
-                    ConcurrencyStamp = Guid.NewGuid().ToString(),
+                    ConcurrencyStamp = "09f61870-33ec-45c7-b78f-776eaa6cc352",
                 });
         }
     }

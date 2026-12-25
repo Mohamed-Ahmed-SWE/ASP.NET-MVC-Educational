@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <form id="deleteForm">
+    <form id="deleteForm" asp-action="Delete" asp-route-id="@Model.DepartmentId" method="post">
         <input type="hidden" asp-for="DepartmentId" />
         <!-- Delete button with JavaScript confirmation -->
         <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
