@@ -19,6 +19,42 @@ Role-based access is implemented — admin users can manage departments, courses
 The layout supports Dark Mode, Toastr notifications, and a personalized student dashboard via email.
 The code sample above shows the layout and dynamic menu rendering based on the user's authentication and role.**
 
+## Demo video
+<!-- PUT THE VIDEO LINK HERE -->
+[Watch the demo](docs/demo.mp4) (computer voice and captions).
+
+## Technologies
+C#, ASP.NET Core MVC (.NET 8), Entity Framework Core, SQL Server, ASP.NET Core Identity, Bootstrap, jQuery and Toastr.
+
+## How to run
+You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and SQL Server.
+
+1. Clone the project and open its folder.
+   ```bash
+   git clone https://github.com/Mohamed-Ahmed-SWE/ASP.NET-MVC-Educational.git
+   cd ASP.NET-MVC-Educational/education
+   ```
+2. Save your database connection and the first admin account. These commands keep them outside the project files.
+   ```bash
+   dotnet user-secrets set "ConnectionStrings:MyConnection" "Server=YOUR_SERVER;User Id=YOUR_USER;Password=YOUR_PASSWORD;Database=Education;TrustServerCertificate=True"
+   dotnet user-secrets set "Admin:Email" "YOUR_EMAIL"
+   dotnet user-secrets set "Admin:Password" "YOUR_ADMIN_PASSWORD"
+   ```
+   The admin password needs at least 6 characters, with a capital letter, a small letter, a number and a symbol.
+3. Start the website.
+   ```bash
+   dotnet run
+   ```
+4. Open the address shown in the terminal, then log in with the admin account.
+
+The first run creates the database and adds sample departments, courses, students and enrollments.
+
+**To see the student page:** register with `sara@example.com`, press the confirmation link on the next page, then log in. The email of the account must match the email of a student.
+
+This is a learning project. It does not send real emails, so the confirmation link is shown on the page. Add an email service before using it with real students.
+
+## Screenshots
+
 ![screencapture-localhost-7068-Identity-Account-Register-2025-06-07-21_21_01](https://github.com/user-attachments/assets/8205e219-69a8-444a-ac36-7b6362643559)
 
 ![screencapture-localhost-7068-Identity-Account-Login-2025-06-07-21_21_28](https://github.com/user-attachments/assets/a3a23061-aecf-4a0c-bf36-7bb361395f51)
@@ -34,3 +70,14 @@ The code sample above shows the layout and dynamic menu rendering based on the u
 ![Screenshot 2025-06-07 213327](https://github.com/user-attachments/assets/97f6b95d-c509-4870-83a7-fa68d5d6a00a)
 
 ![Screenshot 2025-06-07 213358](https://github.com/user-attachments/assets/8887f0e5-e476-4977-8962-cd3ed6b0e399)
+
+### Management pages
+![Courses](docs/screenshots/courses.png)
+
+![Enrollments](docs/screenshots/enrollments.png)
+
+### Dark mode
+![Student details in dark mode](docs/screenshots/student-dark.png)
+
+### On a phone
+<img src="docs/screenshots/phone.png" alt="Students page on a phone" width="300">
