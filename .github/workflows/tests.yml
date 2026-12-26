@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test
+
+  new-database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Start the website with a new SQL Server database
+        run: |
+          password="Ci-$(openssl rand -hex 12)-A1"
+          docker run -d --name sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$password" mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 40); do
+            docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$password" -Q "select 1" > /dev/null 2>&1 && break
+            sleep 2
+          done
+          export ConnectionStrings__MyConnection="Server=127.0.0.1;User Id=sa;Password=$password;Database=Education;TrustServerCertificate=True"
+          dotnet run --project education --launch-profile http > website.log 2>&1 &
+          curl --fail --silent --show-error --output /dev/null --retry 40 --retry-delay 2 --retry-all-errors http://localhost:5106/ || { cat website.log; exit 1; }

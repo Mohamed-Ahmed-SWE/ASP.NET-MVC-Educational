@@ -41,6 +41,10 @@ namespace Education.Data
                 .OnDelete(DeleteBehavior.Cascade);
 
             
+            // The database refuses a repeated email or enrollment, even when two requests arrive together.
+            modelBuilder.Entity<Student>().HasIndex(s => s.Email).IsUnique();
+            modelBuilder.Entity<Enrollment>().HasIndex(e => new { e.StudentId, e.CourseId }).IsUnique();
+
             SeedRoles(modelBuilder);
         }
 

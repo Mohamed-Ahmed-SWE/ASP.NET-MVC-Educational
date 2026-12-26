@@ -26,6 +26,17 @@ The code sample above shows the layout and dynamic menu rendering based on the u
 ## Technologies
 C#, ASP.NET Core MVC (.NET 8), Entity Framework Core, SQL Server, ASP.NET Core Identity, Bootstrap, jQuery and Toastr.
 
+## How it works
+```mermaid
+flowchart LR
+    B[Browser] --> C[MVC controllers]
+    B --> I[ASP.NET Core Identity<br/>login, roles, lockout]
+    C --> V[Razor views]
+    C --> E[Entity Framework Core]
+    I --> E
+    E --> D[(SQL Server)]
+```
+
 ## How to run
 You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and SQL Server.
 
@@ -52,6 +63,13 @@ The first run creates the database and adds sample departments, courses, student
 **To see the student page:** register with `sara@example.com`, press the confirmation link on the next page, then log in. The email of the account must match the email of a student.
 
 This is a learning project. It does not send real emails, so the confirmation link is shown on the page. Add an email service before using it with real students.
+
+## Tests
+The tests run the real website with a database in memory, so they do not need SQL Server. From the main folder:
+```bash
+dotnet test
+```
+They check who can open each page, the login limit, wrong and repeated data, and the management pages. GitHub runs them on every push, and also starts the website with a new SQL Server database.
 
 ## Screenshots
 
@@ -81,3 +99,6 @@ This is a learning project. It does not send real emails, so the confirmation li
 
 ### On a phone
 <img src="docs/screenshots/phone.png" alt="Students page on a phone" width="300">
+
+## License
+[MIT](LICENSE)

@@ -60,11 +60,11 @@ namespace Education.Controllers
             if (ModelState.IsValid)
             {
                 _context.Add(student);
-                await _context.SaveChangesAsync();
-
-                TempData["SuccessMessage"] = "Student created successfully!";
-
-                return RedirectToAction(nameof(Index));
+                if (await SaveUnlessRepeated(student))
+                {
+                    TempData["SuccessMessage"] = "Student created successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
             }
 
             return View(student);
@@ -103,9 +103,11 @@ namespace Education.Controllers
                 try
                 {
                     _context.Update(student);
-                    await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = "Student updated successfully!";
+                    if (await SaveUnlessRepeated(student))
+                    {
+                        TempData["SuccessMessage"] = "Student updated successfully!";
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -118,7 +120,6 @@ namespace Education.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
             }
 
             return View(student);
@@ -162,6 +163,26 @@ namespace Education.Controllers
                 TempData["ErrorMessage"] = "Error: Student not found, deletion failed!";
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        // Another request saved the same email first. The page then shows the normal error message.
+        private async Task<bool> SaveUnlessRepeated(Student student)
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException error) when (error is not DbUpdateConcurrencyException)
+            {
+                _context.ChangeTracker.Clear();
+                await CheckEmail(student);
+                if (ModelState.IsValid)
+                {
+                    throw;
+                }
+                return false;
+            }
         }
 
         private async Task CheckEmail(Student student)

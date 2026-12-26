@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace TestCoreApp.Controllers
@@ -61,8 +61,21 @@ namespace TestCoreApp.Controllers
         {
             var user = await _user.FindByIdAsync(userId);
 
-            List<roleViewModel> myRoles =
-                JsonConvert.DeserializeObject<List<roleViewModel>>(jsonRoles);
+            List<roleViewModel>? myRoles;
+            try
+            {
+                myRoles = JsonSerializer.Deserialize<List<roleViewModel>>(jsonRoles ?? "null");
+            }
+            catch (JsonException)
+            {
+                return BadRequest();
+            }
+
+            var roleNames = await _roles.Roles.Select(r => r.Name).ToListAsync();
+            if (myRoles == null || myRoles.Any(role => !roleNames.Contains(role?.roleName?.Trim())))
+            {
+                return BadRequest();
+            }
 
             if (user != null)
             {

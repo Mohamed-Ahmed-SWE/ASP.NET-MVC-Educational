@@ -71,9 +71,11 @@ namespace Education.Controllers
             if (ModelState.IsValid)
             {
                 _context.Add(enrollment);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Enrollment created successfully!";
-                return RedirectToAction(nameof(Index));
+                if (await SaveUnlessRepeated(enrollment))
+                {
+                    TempData["SuccessMessage"] = "Enrollment created successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
             }
 
             ViewData["CourseId"] = new SelectList(_context.Courses, "CourseId", "Name", enrollment.CourseId);
@@ -116,9 +118,11 @@ namespace Education.Controllers
                 try
                 {
                     _context.Update(enrollment);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Enrollment updated successfully!";
-                    return RedirectToAction(nameof(Index));
+                    if (await SaveUnlessRepeated(enrollment))
+                    {
+                        TempData["SuccessMessage"] = "Enrollment updated successfully!";
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -173,6 +177,26 @@ namespace Education.Controllers
             _context.Enrollments.Remove(enrollment);
             await _context.SaveChangesAsync();
             return Json(new { success = true });
+        }
+
+        // Another request saved the same enrollment first. The page then shows the normal error message.
+        private async Task<bool> SaveUnlessRepeated(Enrollment enrollment)
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException error) when (error is not DbUpdateConcurrencyException)
+            {
+                _context.ChangeTracker.Clear();
+                await CheckEnrollment(enrollment);
+                if (ModelState.IsValid)
+                {
+                    throw;
+                }
+                return false;
+            }
         }
 
         private async Task CheckEnrollment(Enrollment enrollment)

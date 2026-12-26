@@ -50,3 +50,6 @@ app.MapControllerRoute(
 app.UseEndpoints(endpoint => endpoint.MapRazorPages());
 
 app.Run();
+
+// Lets the tests start the website.
+public partial class Program { }
