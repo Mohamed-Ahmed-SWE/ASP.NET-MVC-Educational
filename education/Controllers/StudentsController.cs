@@ -55,22 +55,18 @@ namespace Education.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,FirstName,LastName,Email,DateOfBirth,PhoneNumber,Address")] Student student)
         {
+            await CheckEmail(student);
 
-                try
+            if (ModelState.IsValid)
+            {
+                _context.Add(student);
+                if (await SaveUnlessRepeated(student))
                 {
-                    _context.Add(student);
-                    await _context.SaveChangesAsync();
-
-                  
                     TempData["SuccessMessage"] = "Student created successfully!";
-
                     return RedirectToAction(nameof(Index));
                 }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("", $"Error creating student: {ex.Message}");
-                }
-            
+            }
+
             return View(student);
         }
 
@@ -100,13 +96,18 @@ namespace Education.Controllers
                 return NotFound();
             }
 
+            await CheckEmail(student);
 
+            if (ModelState.IsValid)
+            {
                 try
                 {
                     _context.Update(student);
-                    await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = "Student updated successfully!";
+                    if (await SaveUnlessRepeated(student))
+                    {
+                        TempData["SuccessMessage"] = "Student updated successfully!";
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -119,8 +120,8 @@ namespace Education.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
-            
+            }
+
             return View(student);
         }
 
@@ -139,12 +140,7 @@ namespace Education.Controllers
                 return NotFound();
             }
 
-            _context.Students.Remove(student);
-            await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] = "Student deleted successfully!";
-
-            return RedirectToAction(nameof(Index));
+            return View(student);
         }
 
         // POST: Students/Delete/5
@@ -167,6 +163,34 @@ namespace Education.Controllers
                 TempData["ErrorMessage"] = "Error: Student not found, deletion failed!";
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        // Another request saved the same email first. The page then shows the normal error message.
+        private async Task<bool> SaveUnlessRepeated(Student student)
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException error) when (error is not DbUpdateConcurrencyException)
+            {
+                _context.ChangeTracker.Clear();
+                await CheckEmail(student);
+                if (ModelState.IsValid)
+                {
+                    throw;
+                }
+                return false;
+            }
+        }
+
+        private async Task CheckEmail(Student student)
+        {
+            if (await _context.Students.AnyAsync(s => s.Email == student.Email && s.Id != student.Id))
+            {
+                ModelState.AddModelError(nameof(Student.Email), "Another student already uses this email.");
+            }
         }
 
         private bool StudentExists(int id)

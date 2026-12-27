@@ -26,7 +26,7 @@
                         @if (User.Identity.IsAuthenticated && !User.IsInRole("Admin"))
                         {
                             <a class="nav-item nav-link active" href='@Url.Action("Index", "Home")'>Home</a>
-                            <a id="studentDetailsLink" class="nav-item nav-link">Student Details</a>
+                            <a id="studentDetailsLink" class="nav-item nav-link" href='@Url.Action("Index", "Details")'>Student Details</a>
                             
                         }                        
                         @if (User.IsInRole("Admin"))
@@ -96,23 +96,6 @@
             var successMessage = '@TempData["SuccessMessage"]';
             if (successMessage) {
                 toastr.success(successMessage);
-            }
-
-            // Update student details link
-            var userEmail = '@TempData["UserEmail"]';
-            if (userEmail) {
-                var studentDetailsLink = document.getElementById('studentDetailsLink');
-                studentDetailsLink.href = '@Url.Action("DetailsByEmail", "Details", new { email = "__EMAIL__" })'.replace('__EMAIL__', encodeURIComponent(userEmail));
-                
-                // Store email in localStorage
-                localStorage.setItem('userEmail', userEmail);
-            } else {
-                // Retrieve email from localStorage if available
-                var storedEmail = localStorage.getItem('userEmail');
-                if (storedEmail) {
-                    var studentDetailsLink = document.getElementById('studentDetailsLink');
-                    studentDetailsLink.href = '@Url.Action("DetailsByEmail", "Details", new { email = "__EMAIL__" })'.replace('__EMAIL__', encodeURIComponent(storedEmail));
-                }
             }
         });
     </script>

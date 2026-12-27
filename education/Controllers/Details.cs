@@ -17,17 +17,10 @@ namespace Education.Controllers
             _context = context;
         }
 
-        public IActionResult Index()
+        // Shows only the signed-in student's own record. Accounts use the email as the user name.
+        public async Task<IActionResult> Index()
         {
-            return View();
-        }
-
-        public async Task<IActionResult> DetailsByEmail(string email)
-        {
-            if (string.IsNullOrEmpty(email))
-            {
-                return NotFound();
-            }
+            var email = User.Identity!.Name;
 
             var student = await _context.Students
                 .Include(s => s.Enrollments)

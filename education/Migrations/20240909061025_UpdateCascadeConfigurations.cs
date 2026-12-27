@@ -22,6 +22,17 @@ namespace education.Migrations
                 keyColumn: "Id",
                 keyValue: "e8e6f43c-3a88-4de5-9159-829ed61732e7");
 
+            // The previous migration created these two roles. Without this, a new database fails on a duplicate role name.
+            migrationBuilder.DeleteData(
+                table: "AspNetRoles",
+                keyColumn: "Id",
+                keyValue: "4a617078-e12e-4f10-a13e-a732f21f1faa");
+
+            migrationBuilder.DeleteData(
+                table: "AspNetRoles",
+                keyColumn: "Id",
+                keyValue: "c4d73cf2-fd35-4b83-a7d6-8b35178cbd73");
+
             migrationBuilder.InsertData(
                 table: "AspNetRoles",
                 columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },

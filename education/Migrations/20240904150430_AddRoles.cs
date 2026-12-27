@@ -8,16 +8,12 @@ namespace education.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // إضافة الأدوار
-            migrationBuilder.Sql("INSERT INTO AspNetRoles (Id, Name, NormalizedName) VALUES (NEWID(), 'Student', 'STUDENT')");
-            migrationBuilder.Sql("INSERT INTO AspNetRoles (Id, Name, NormalizedName) VALUES (NEWID(), 'Teacher', 'TEACHER')");
+            // Empty on purpose. The AspNetRoles table is created by the later "identiydata" migration,
+            // so adding roles here stopped a new database from being created.
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            // إزالة الأدوار
-            migrationBuilder.Sql("DELETE FROM AspNetRoles WHERE Name = 'Student'");
-            migrationBuilder.Sql("DELETE FROM AspNetRoles WHERE Name = 'Teacher'");
         }
     }
 }

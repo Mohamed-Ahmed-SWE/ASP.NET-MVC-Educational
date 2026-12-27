@@ -20,3 +20,29 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+/* Small screens: wide tables scroll inside the page and the home title fits. */
+@media (max-width: 767.98px) {
+  main table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .jumbotron .display-1 {
+    font-size: 3rem;
+  }
+}
+
+/* Keyboard users can see where they are. */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #ffb703 !important;
+  outline-offset: 2px;
+}
+
+/* No movement for people who turned animations off in their system. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

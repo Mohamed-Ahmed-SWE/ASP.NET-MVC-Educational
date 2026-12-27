@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 using Education.Data;
+using education.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace education.Areas.Identity.Pages.Account
@@ -76,12 +77,16 @@ namespace education.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+                var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User logged in.");
 
-                    TempData["UserEmail"] = Input.Email;
+                    var user = await _signInManager.UserManager.FindByNameAsync(Input.Email);
+                    if (await _signInManager.UserManager.IsInRoleAsync(user!, clsRoles.roleAdmin))
+                    {
+                        return LocalRedirect(returnUrl);
+                    }
 
                     var student = await _context.Students.FirstOrDefaultAsync(s => s.Email == Input.Email);
                     if (student == null)
@@ -90,6 +95,11 @@ namespace education.Areas.Identity.Pages.Account
                     }
 
                     return LocalRedirect(returnUrl);
+                }
+                else if (result.IsLockedOut)
+                {
+                    _logger.LogWarning("User account locked out.");
+                    return RedirectToPage("./Lockout");
                 }
                 else
                 {
