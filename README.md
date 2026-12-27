@@ -20,7 +20,11 @@ The layout supports Dark Mode, Toastr notifications, and a personalized student 
 The code sample above shows the layout and dynamic menu rendering based on the user's authentication and role.**
 
 ## Demo video
-<!-- PUT THE VIDEO LINK HERE -->
+
+
+https://github.com/user-attachments/assets/2ee2fdd6-2bbc-43e5-9f65-2a13cf75c826
+
+
 [Watch the demo](docs/demo.mp4) (computer voice and captions).
 
 ## Technologies
