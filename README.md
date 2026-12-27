@@ -1,6 +1,8 @@
 # ASP.NET-MVC-Educational
 This is an educational web application built using **ASP.NET MVC (.NET Core)**, designed to demonstrate key web development concepts using a full-stack approach.
 
+Built during my IT training at MCV (August to September 2024).
+
 ## Project Overview
 - In this project, I implemented full CRUD operations (Create, Read, Update, Delete) for the following entities:
 
@@ -16,8 +18,7 @@ This is an educational web application built using **ASP.NET MVC (.NET Core)**, 
 
 - **I used ASP.NET MVC to build the web application, with a clean layout and responsive design.
 Role-based access is implemented — admin users can manage departments, courses, students, and enrollments, while regular users can view their personal student details.
-The layout supports Dark Mode, Toastr notifications, and a personalized student dashboard via email.
-The code sample above shows the layout and dynamic menu rendering based on the user's authentication and role.**
+The layout supports Dark Mode, Toastr notifications, and a personalized student dashboard via email.**
 
 ## Demo video
 
